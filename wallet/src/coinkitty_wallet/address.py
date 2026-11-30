@@ -5,9 +5,10 @@ White paper v0.3 §11.1: "Addresses use **Bech32m** encoding with the prefix
 characters and almost always catches more. Wallets refuse to send to an address
 that fails the check."
 
-The checksum is the BIP-350 one: the Bech32 generator polynomial
-(x^10 + x^6 + x^5 + x^3 + 1, written 0x3B0F) over the 5-bit values of the
-human-readable part and the data, with the final xor constant 0x2AC3B7A4.
+The checksum is the BIP-350 one: the Bech32 accumulator (the five BIP-173
+generator terms folded over the 5-bit values of the expanded
+human-readable part and the data), with the final xor constant
+0x2BC830A3.
 """
 
 from __future__ import annotations
@@ -34,7 +35,7 @@ CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
 DEFAULT_PREFIX = "kitty1"
 
 #: BIP-350 final xor constant; a correct Bech32m string has polymod == this
-BECH32M_CONST = 0x2AC3B7A4
+BECH32M_CONST = 0x2BC830A3
 
 #: the Bech32 generator polynomial x^10 + x^6 + x^5 + x^3 + 1
 GENERATOR = 0x3B0F
@@ -51,31 +52,41 @@ class InvalidAddress(ValueError):
 
 def polymod(values) -> int:
     """The Bech32 checksum accumulator over 5-bit values."""
+    # the five BIP-173/BIP-350 generator terms, folded in for whichever
+    # of the five high accumulator bits is set
+    gen = [0x3B6A57B2, 0x26508E6D, 0x1EA119FA, 0x3D4233DD, 0x2A1462B3]
     chk = 1
     for value in values:
         if not 0 <= value < 32:
             raise InvalidAddress(f"not a 5-bit value: {value!r}")
-        chk = ((chk & 0x3FF) << 5) ^ value
+        b = chk >> 25
+        chk = ((chk & 0x1FFFFFF) << 5) ^ value
         for i in range(5):
-            if (chk >> (5 * (i + 1))) & 1:
-                chk ^= [0x32, 0x76, 0xF4, 0x1CC, 0x3D8, 0x7D0, 0xFA0][i]
+            if (b >> i) & 1:
+                chk ^= gen[i]
     return chk
 
 
 def _hrp_values(hrp: str) -> list[int]:
-    """The 5-bit values of the human-readable part (each ASCII char, split)."""
-    values = []
+    """The 5-bit values of the human-readable part (each ASCII char, split).
+
+    BIP-173 order: the high bits of every character, then a zero
+    separator, then the low bits.
+    """
+    highs = []
+    lows = []
     for ch in hrp:
         code = ord(ch)
         if not 1 <= code <= 127:
             raise InvalidAddress(f"human-readable part out of range: {hrp!r}")
-        values += [code >> 5, code & 31]
-    return values
+        highs.append(code >> 5)
+        lows.append(code & 31)
+    return highs + [0] + lows
 
 
 def checksum_values(data, hrp: str) -> list[int]:
     """The 6 checksum symbols' 5-bit values for *data* under *hrp*."""
-    poly = polymod(_hrp_values(hrp) + list(data)) ^ BECH32M_CONST
+    poly = polymod(_hrp_values(hrp) + list(data) + [0] * CHECKSUM_LEN) ^ BECH32M_CONST
     return [(poly >> (5 * (5 - i))) & 31 for i in range(CHECKSUM_LEN)]
 
 
@@ -120,8 +131,16 @@ def encode(data, prefix: str = DEFAULT_PREFIX) -> str:
     hrp = p[:-1]
     if not hrp or len(hrp) > MAX_HRP_LEN:
         raise InvalidAddress(f"bad prefix: {prefix!r}")
-    chars = "".join(CHARSET[v] for v in checksum_values(values, hrp) + values)
+    # the checksum is defined over the lower-case form; an upper-case prefix
+    # only changes what is displayed (decode folds case before checking)
+    chars = "".join(
+        CHARSET[v] for v in values + checksum_values(values, hrp.lower())
+    )
     addr = hrp + "1" + chars
+    if prefix.isupper():
+        # an upper-case prefix means the whole string is displayed upper-case
+        # (decode accepts all-upper, never the mix)
+        addr = addr.upper()
     if len(addr) > MAX_LEN:
         raise InvalidAddress(f"address is longer than {MAX_LEN} characters")
     return addr
