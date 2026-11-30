@@ -182,6 +182,11 @@ class Vault:
         available = self.available(now)
         if available <= 0:
             moment = self.next_release(now)
+            if moment is None:
+                # nothing releases in the future: the vault already gave
+                # everything, so this is a bad ask, not a lock (§11.8 refuses
+                # to hand out coins that were never released)
+                raise VaultError(f"{self.name}: no coins left in this vault")
             raise VaultLocked(
                 f"{self.name}: these coins cannot be moved by anyone until "
                 f"{moment:%Y-%m-%d}; no owner, guardian, governance vote or admin can "
