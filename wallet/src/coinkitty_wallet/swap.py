@@ -154,12 +154,12 @@ class HtlcSwap:
             raise SwapError("swap completed; there is nothing to refund")
         if party.name in self.refunded:
             raise SwapError(f"{party.name} already refunded")
-        deadline = self.starter_deadline if party is self.starter else self.responder_deadline
-        if deadline is None:
+        if self.responder is None:
             raise SwapError(
                 "no one matched this offer, so the starter's coins never moved: "
                 "there is nothing to refund"
             )
+        deadline = self.starter_deadline if party is self.starter else self.responder_deadline
         if now < deadline:
             raise SwapError(
                 f"{party.name} may refund only after their own timeout "
