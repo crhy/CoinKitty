@@ -15,7 +15,7 @@ from coinkitty_wallet.ui.home_page import HomePage
 from coinkitty_wallet.ui.wallet_page import WalletPage
 from coinkitty_wallet.ui.window import WalletWindow
 
-from tests.helpers import find_all
+from tests.helpers import gtk_available, find_all
 
 
 def is_inside(widget, ancestor) -> bool:
@@ -32,7 +32,7 @@ def is_inside(widget, ancestor) -> bool:
 
 class HomeWalletTest(unittest.TestCase):
     def setUpClass():
-        if not Gtk.init_check():
+        if not gtk_available():
             raise unittest.SkipTest("GTK init unavailable")
         Adw.init()
 

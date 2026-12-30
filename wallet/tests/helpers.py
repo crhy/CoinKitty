@@ -3,6 +3,22 @@
 from __future__ import annotations
 
 
+def gtk_available() -> bool:
+    """True when GTK really has a display to draw on.
+
+    ``Gtk.init_check()`` alone returns True with no X11/Wayland connection, and
+    the first ``Adw.init()``/``WalletWindow`` then segfaults the whole test run.
+    Asking for the default display is what actually tells the two apart.
+    """
+    import gi
+
+    gi.require_version("Gtk", "4.0")
+    gi.require_version("Gdk", "4.0")
+    from gi.repository import Gdk, Gtk
+
+    return bool(Gtk.init_check()) and Gdk.Display.get_default() is not None
+
+
 def is_inside(widget, ancestor) -> bool:
     """True if ``widget`` is a descendant of ``ancestor`` (bounded parent walk)."""
     steps = 0

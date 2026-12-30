@@ -15,7 +15,7 @@ from coinkitty_wallet.rain import rain_recipients
 from coinkitty_wallet.ui.window import WalletWindow
 from coinkitty_wallet.ui.contacts_page import shorten_address
 
-from tests.helpers import is_inside, find_all
+from tests.helpers import gtk_available, is_inside, find_all
 
 
 class RainRecipientsTest(unittest.TestCase):
@@ -51,7 +51,7 @@ class ShortenAddressTest(unittest.TestCase):
 
 class RainContactsTest(unittest.TestCase):
     def setUpClass():
-        if not Gtk.init_check():
+        if not gtk_available():
             raise unittest.SkipTest("GTK init unavailable")
         Adw.init()
 
@@ -213,7 +213,7 @@ class RainContactsTest(unittest.TestCase):
 
 class RainContactsLayoutTest(unittest.TestCase):
     def setUpClass():
-        if not Gtk.init_check():
+        if not gtk_available():
             raise unittest.SkipTest("GTK init unavailable")
         Adw.init()
 

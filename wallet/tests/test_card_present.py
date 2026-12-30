@@ -13,12 +13,12 @@ from coinkitty_wallet.demo_backend import DemoBackend
 from coinkitty_wallet.ui.window import WalletWindow
 from coinkitty_wallet.ui.bounty_card import BountyCard
 
-from tests.helpers import find_all
+from tests.helpers import gtk_available, find_all
 
 
 class CardPresentTest(unittest.TestCase):
     def setUpClass():
-        if not Gtk.init_check():
+        if not gtk_available():
             raise unittest.SkipTest("GTK init unavailable")
         Adw.init()
 

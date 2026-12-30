@@ -44,7 +44,7 @@ from coinkitty_wallet.swap import (
     demo_order_book,
     quote,
 )
-
+from tests.helpers import gtk_available
 
 
 class SwapLogicTest(unittest.TestCase):
@@ -126,7 +126,7 @@ class SwapLogicTest(unittest.TestCase):
 class SwapUiTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        if not Gtk.init_check():
+        if not gtk_available():
             raise unittest.SkipTest("GTK init unavailable")
         Adw.init()
 

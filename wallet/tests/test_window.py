@@ -12,11 +12,12 @@ import unittest
 from coinkitty_wallet.pages import PAGES
 from coinkitty_wallet.demo_backend import DemoBackend
 from coinkitty_wallet.ui.window import WalletWindow
+from tests.helpers import gtk_available
 
 
 class WindowTest(unittest.TestCase):
     def setUpClass():
-        if not Gtk.init_check():
+        if not gtk_available():
             raise unittest.SkipTest("GTK init unavailable")
         Adw.init()
 

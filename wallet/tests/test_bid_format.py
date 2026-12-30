@@ -14,14 +14,14 @@ from coinkitty_wallet.models import Bid
 from coinkitty_wallet.ui.window import WalletWindow
 from coinkitty_wallet.ui.bounty_card import BountyCard
 
-from tests.helpers import find_all
+from tests.helpers import gtk_available, find_all
 
 BID = 9_026_221_997_261_515_336_958_808
 
 
 class BidFormatTest(unittest.TestCase):
     def setUpClass():
-        if not Gtk.init_check():
+        if not gtk_available():
             raise unittest.SkipTest("GTK init unavailable")
         Adw.init()
 

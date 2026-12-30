@@ -14,12 +14,12 @@ from coinkitty_wallet.ui.send_page import SendPage
 from coinkitty_wallet.ui.window import WalletWindow
 from coinkitty_wallet.units import ASSETS, format_amount
 
-from tests.helpers import is_inside, find_all
+from tests.helpers import gtk_available, is_inside, find_all
 
 
 class SendTest(unittest.TestCase):
     def setUpClass():
-        if not Gtk.init_check():
+        if not gtk_available():
             raise unittest.SkipTest("GTK init unavailable")
         Adw.init()
 
@@ -103,7 +103,7 @@ class SendTest(unittest.TestCase):
 
 class SendLayoutTest(unittest.TestCase):
     def setUpClass():
-        if not Gtk.init_check():
+        if not gtk_available():
             raise unittest.SkipTest("GTK init unavailable")
         Adw.init()
 
