@@ -27,4 +27,4 @@ flatpak-builder --user --install --force-clean build-dir io.github.crhy.CoinKitt
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+rhY License 1.0, see [LICENSE](LICENSE).
